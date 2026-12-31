@@ -14,3 +14,8 @@ live.js
 crop-*.png
 shot.js
 crop.js
+__pycache__/
+*.pyc
+live.js
+verify.js
+docs/*.tmp.png
