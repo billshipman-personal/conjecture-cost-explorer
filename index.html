@@ -246,9 +246,11 @@ document.getElementById('theme').onclick = () => {
   const unresolved = DATA.filter(c=>c.runs_resolved===0 && (c.counts.run||c.counts.project)).length;
   if(unresolved){
     const w=document.getElementById('warn'); w.hidden=false;
-    w.innerHTML = `<b>Partial data.</b> ${unresolved} conjectures cite sequencing data whose
-      size has not been resolved yet, so their totals read low. Finish the resolve
-      (<code>python3 resolve.py resolve</code>) and rebuild.`;
+    w.innerHTML = `<b>${unresolved} conjectures read as 0 B.</b> They cite runs that ENA
+      returns no size for, so their totals are missing rather than small. These
+      accessions are <b>not broken</b> &mdash; each one checked resolves in NCBI SRA.
+      ENA does not mirror all of SRA, and this tool queries only ENA. Resolving them
+      needs an NCBI fallback; until then, treat those rows as unknown, not cheap.`;
   }
   apply();
 }).catch(e=>{

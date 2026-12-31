@@ -2068,45 +2068,6 @@
    "tier": "workstation"
   },
   {
-   "id": "118",
-   "title": "Some soil virus tRNAs may read the stop codon UAG as part of a four-nucleotide codon",
-   "claim": "Within one family, viruses whose capsid gene is interrupted by the stop codon UAG usually encode a UAG-pairing tRNA upstream, whereas their relatives rarely do.",
-   "section": "New nucleotides and genetic codes",
-   "status": "conjecture",
-   "topics": [
-    "Phages",
-    "Code and translation",
-    "Soil",
-    "Phages and archaeal viruses",
-    "Genetic code and translation",
-    "Frameshifting",
-    "tRNA",
-    "Stop codons"
-   ],
-   "url": "https://conjectures.claude.com/genome-gazing/118",
-   "runs_resolved": 3,
-   "runs_in_projects": 3,
-   "seq_bytes": 19828135141,
-   "seq_human": "18.5 GB",
-   "ceiling_bytes": 19863135141,
-   "ceiling_human": "18.5 GB",
-   "est_other_bytes": 35000000,
-   "total_bytes": 19863135141,
-   "total_human": "18.5 GB",
-   "platforms": [
-    "ILLUMINA"
-   ],
-   "strategies": [
-    "WGS"
-   ],
-   "counts": {
-    "run": 14,
-    "ena_asm": 4,
-    "assembly": 3
-   },
-   "tier": "workstation"
-  },
-  {
    "id": "170",
    "title": "A naturally split jelly-roll domain may enable one protein to bind dozens of exported bacterial proteins",
    "claim": "Hundreds of bacterial genomes encode a protein predicted to lack a \u03b2-strand, along with dozens of proteins that end in a motif resembling that strand.",
@@ -2380,6 +2341,45 @@
     "run": 10,
     "project": 7,
     "assembly": 35
+   },
+   "tier": "workstation"
+  },
+  {
+   "id": "118",
+   "title": "Some soil virus tRNAs may read the stop codon UAG as part of a four-nucleotide codon",
+   "claim": "Within one family, viruses whose capsid gene is interrupted by the stop codon UAG usually encode a UAG-pairing tRNA upstream, whereas their relatives rarely do.",
+   "section": "New nucleotides and genetic codes",
+   "status": "conjecture",
+   "topics": [
+    "Phages",
+    "Code and translation",
+    "Soil",
+    "Phages and archaeal viruses",
+    "Genetic code and translation",
+    "Frameshifting",
+    "tRNA",
+    "Stop codons"
+   ],
+   "url": "https://conjectures.claude.com/genome-gazing/118",
+   "runs_resolved": 5,
+   "runs_in_projects": 5,
+   "seq_bytes": 29303868037,
+   "seq_human": "27.3 GB",
+   "ceiling_bytes": 29338868037,
+   "ceiling_human": "27.3 GB",
+   "est_other_bytes": 35000000,
+   "total_bytes": 29338868037,
+   "total_human": "27.3 GB",
+   "platforms": [
+    "ILLUMINA"
+   ],
+   "strategies": [
+    "WGS"
+   ],
+   "counts": {
+    "run": 14,
+    "ena_asm": 4,
+    "assembly": 3
    },
    "tier": "workstation"
   },
@@ -4912,50 +4912,6 @@
    "tier": "cluster"
   },
   {
-   "id": "142",
-   "title": "A parasitic dinoflagellate may use the plant PPR code to select adenosines for mitochondrial RNA editing",
-   "claim": "Under the RNA recognition code known from plants, the repeats of a few fusion proteins match the bases just upstream of edited adenosines.",
-   "section": "Nature's gene editors",
-   "status": "conjecture",
-   "topics": [
-    "Protists and algae",
-    "RNA editing",
-    "DNA/RNA binding",
-    "Organelles and symbiosis",
-    "Marine",
-    "RNA editing and modification",
-    "DNA-binding and RNA-binding proteins",
-    "Repeat proteins"
-   ],
-   "url": "https://conjectures.claude.com/genome-gazing/142",
-   "runs_resolved": 23,
-   "runs_in_projects": 102,
-   "seq_bytes": 118502147275,
-   "seq_human": "110.4 GB",
-   "ceiling_bytes": 686175959108,
-   "ceiling_human": "639.1 GB",
-   "est_other_bytes": 5000000,
-   "total_bytes": 118507147275,
-   "total_human": "110.4 GB",
-   "platforms": [
-    "ILLUMINA",
-    "OXFORD_NANOPORE",
-    "PACBIO_SMRT"
-   ],
-   "strategies": [
-    "RNA-Seq",
-    "WGA",
-    "WGS"
-   ],
-   "counts": {
-    "run": 33,
-    "project": 2,
-    "sample": 1,
-    "assembly": 1
-   },
-   "tier": "cluster"
-  },
-  {
    "id": "30",
    "title": "Mitochondria of two marine protists may encode most prolines with four-base codons",
    "claim": "In these mitochondria, the serine codons UCU and UCC are nearly always followed by an extra base, mostly at positions where related proteins have proline.",
@@ -5027,6 +4983,50 @@
     "proteomics": 6
    },
    "tier": "wet-lab / specialist"
+  },
+  {
+   "id": "142",
+   "title": "A parasitic dinoflagellate may use the plant PPR code to select adenosines for mitochondrial RNA editing",
+   "claim": "Under the RNA recognition code known from plants, the repeats of a few fusion proteins match the bases just upstream of edited adenosines.",
+   "section": "Nature's gene editors",
+   "status": "conjecture",
+   "topics": [
+    "Protists and algae",
+    "RNA editing",
+    "DNA/RNA binding",
+    "Organelles and symbiosis",
+    "Marine",
+    "RNA editing and modification",
+    "DNA-binding and RNA-binding proteins",
+    "Repeat proteins"
+   ],
+   "url": "https://conjectures.claude.com/genome-gazing/142",
+   "runs_resolved": 24,
+   "runs_in_projects": 103,
+   "seq_bytes": 122521524887,
+   "seq_human": "114.1 GB",
+   "ceiling_bytes": 690195336720,
+   "ceiling_human": "642.8 GB",
+   "est_other_bytes": 5000000,
+   "total_bytes": 122526524887,
+   "total_human": "114.1 GB",
+   "platforms": [
+    "ILLUMINA",
+    "OXFORD_NANOPORE",
+    "PACBIO_SMRT"
+   ],
+   "strategies": [
+    "RNA-Seq",
+    "WGA",
+    "WGS"
+   ],
+   "counts": {
+    "run": 33,
+    "project": 2,
+    "sample": 1,
+    "assembly": 1
+   },
+   "tier": "cluster"
   },
   {
    "id": "86",
@@ -5111,45 +5111,6 @@
     "proteomics": 1
    },
    "tier": "wet-lab / specialist"
-  },
-  {
-   "id": "186",
-   "title": "Some molds may cleave mRNAs at a seven-nucleotide motif and circularize the upstream fragments",
-   "claim": "RNA-seq of four molds shows hundreds of circular RNA junctions at one bond of the motif AUACGUU, but almost none at nearby control sites.",
-   "section": "Novelties and oddities in splicing",
-   "status": "conjecture",
-   "topics": [
-    "Fungi",
-    "RNA processing",
-    "DNA/RNA binding",
-    "Splicing and RNA processing",
-    "DNA-binding and RNA-binding proteins",
-    "Nucleases",
-    "RNA biology",
-    "Fungal genomics"
-   ],
-   "url": "https://conjectures.claude.com/genome-gazing/186",
-   "runs_resolved": 42,
-   "runs_in_projects": 132,
-   "seq_bytes": 137581147193,
-   "seq_human": "128.1 GB",
-   "ceiling_bytes": 315426045308,
-   "ceiling_human": "293.8 GB",
-   "est_other_bytes": 85000000,
-   "total_bytes": 137666147193,
-   "total_human": "128.2 GB",
-   "platforms": [
-    "ILLUMINA"
-   ],
-   "strategies": [
-    "RNA-Seq"
-   ],
-   "counts": {
-    "run": 113,
-    "study": 5,
-    "assembly": 17
-   },
-   "tier": "cluster"
   },
   {
    "id": "201",
@@ -5278,6 +5239,45 @@
     "project": 2,
     "ena_asm": 4,
     "assembly": 207
+   },
+   "tier": "cluster"
+  },
+  {
+   "id": "186",
+   "title": "Some molds may cleave mRNAs at a seven-nucleotide motif and circularize the upstream fragments",
+   "claim": "RNA-seq of four molds shows hundreds of circular RNA junctions at one bond of the motif AUACGUU, but almost none at nearby control sites.",
+   "section": "Novelties and oddities in splicing",
+   "status": "conjecture",
+   "topics": [
+    "Fungi",
+    "RNA processing",
+    "DNA/RNA binding",
+    "Splicing and RNA processing",
+    "DNA-binding and RNA-binding proteins",
+    "Nucleases",
+    "RNA biology",
+    "Fungal genomics"
+   ],
+   "url": "https://conjectures.claude.com/genome-gazing/186",
+   "runs_resolved": 45,
+   "runs_in_projects": 135,
+   "seq_bytes": 147611457265,
+   "seq_human": "137.5 GB",
+   "ceiling_bytes": 325456355380,
+   "ceiling_human": "303.1 GB",
+   "est_other_bytes": 85000000,
+   "total_bytes": 147696457265,
+   "total_human": "137.6 GB",
+   "platforms": [
+    "ILLUMINA"
+   ],
+   "strategies": [
+    "RNA-Seq"
+   ],
+   "counts": {
+    "run": 113,
+    "study": 5,
+    "assembly": 17
    },
    "tier": "cluster"
   },
@@ -7124,48 +7124,6 @@
    "tier": "cluster"
   },
   {
-   "id": "235",
-   "title": "Acariform mites may replicate their genomes without POLE1, the large subunit of DNA polymerase \u03b5",
-   "claim": "Nearly all eukaryotes have this leading-strand polymerase, but no endogenous *POLE1* was found in any of 96 genomes from dust mites and their acariform relatives.",
-   "section": "Animal and human biology",
-   "status": "conjecture",
-   "topics": [
-    "Invertebrates",
-    "Chromosome biology",
-    "Gene evolution",
-    "Gene gain and loss",
-    "Replication and repair",
-    "Gene loss",
-    "DNA replication",
-    "Comparative genomics"
-   ],
-   "url": "https://conjectures.claude.com/genome-gazing/235",
-   "runs_resolved": 34,
-   "runs_in_projects": 41,
-   "seq_bytes": 275243253808,
-   "seq_human": "256.3 GB",
-   "ceiling_bytes": 305594149130,
-   "ceiling_human": "284.6 GB",
-   "est_other_bytes": 200000000,
-   "total_bytes": 275443253808,
-   "total_human": "256.5 GB",
-   "platforms": [
-    "ILLUMINA",
-    "OXFORD_NANOPORE",
-    "PACBIO_SMRT"
-   ],
-   "strategies": [
-    "RNA-Seq",
-    "WGS"
-   ],
-   "counts": {
-    "run": 75,
-    "project": 1,
-    "assembly": 40
-   },
-   "tier": "cluster"
-  },
-  {
    "id": "17",
    "title": "Paddle worms may trans-splice signal-peptide-like exons onto RNAs from genes on other chromosomes",
    "claim": "In RNA-seq reads, two such exons are joined to a total of 45 exons of other genes, 40 of them on other chromosomes.",
@@ -7204,6 +7162,48 @@
     "run": 10,
     "project": 2,
     "assembly": 4
+   },
+   "tier": "cluster"
+  },
+  {
+   "id": "235",
+   "title": "Acariform mites may replicate their genomes without POLE1, the large subunit of DNA polymerase \u03b5",
+   "claim": "Nearly all eukaryotes have this leading-strand polymerase, but no endogenous *POLE1* was found in any of 96 genomes from dust mites and their acariform relatives.",
+   "section": "Animal and human biology",
+   "status": "conjecture",
+   "topics": [
+    "Invertebrates",
+    "Chromosome biology",
+    "Gene evolution",
+    "Gene gain and loss",
+    "Replication and repair",
+    "Gene loss",
+    "DNA replication",
+    "Comparative genomics"
+   ],
+   "url": "https://conjectures.claude.com/genome-gazing/235",
+   "runs_resolved": 35,
+   "runs_in_projects": 42,
+   "seq_bytes": 277814984552,
+   "seq_human": "258.7 GB",
+   "ceiling_bytes": 308165879874,
+   "ceiling_human": "287.0 GB",
+   "est_other_bytes": 200000000,
+   "total_bytes": 278014984552,
+   "total_human": "258.9 GB",
+   "platforms": [
+    "ILLUMINA",
+    "OXFORD_NANOPORE",
+    "PACBIO_SMRT"
+   ],
+   "strategies": [
+    "RNA-Seq",
+    "WGS"
+   ],
+   "counts": {
+    "run": 75,
+    "project": 1,
+    "assembly": 40
    },
    "tier": "cluster"
   },
@@ -9029,15 +9029,15 @@
     "quadruplet codons"
    ],
    "url": "https://conjectures.claude.com/genome-gazing/42",
-   "runs_resolved": 13,
-   "runs_in_projects": 336,
-   "seq_bytes": 615654443954,
-   "seq_human": "573.4 GB",
-   "ceiling_bytes": 26118523492833,
+   "runs_resolved": 14,
+   "runs_in_projects": 337,
+   "seq_bytes": 620404401073,
+   "seq_human": "577.8 GB",
+   "ceiling_bytes": 26123273449952,
    "ceiling_human": "23.8 TB",
    "est_other_bytes": 20000000000,
-   "total_bytes": 635654443954,
-   "total_human": "592.0 GB",
+   "total_bytes": 640404401073,
+   "total_human": "596.4 GB",
    "platforms": [
     "ILLUMINA",
     "OXFORD_NANOPORE"
@@ -9486,15 +9486,15 @@
     "Tandem repeats"
    ],
    "url": "https://conjectures.claude.com/genome-gazing/12",
-   "runs_resolved": 126,
-   "runs_in_projects": 1529,
-   "seq_bytes": 799555023038,
-   "seq_human": "744.6 GB",
-   "ceiling_bytes": 5438103652838,
+   "runs_resolved": 127,
+   "runs_in_projects": 1530,
+   "seq_bytes": 802633838495,
+   "seq_human": "747.5 GB",
+   "ceiling_bytes": 5441182468295,
    "ceiling_human": "4.9 TB",
    "est_other_bytes": 15000000,
-   "total_bytes": 799570023038,
-   "total_human": "744.7 GB",
+   "total_bytes": 802648838495,
+   "total_human": "747.5 GB",
    "platforms": [
     "DNBSEQ",
     "ILLUMINA",
