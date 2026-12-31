@@ -12,6 +12,9 @@ This tool joins that up: conjecture → accessions → ENA → real byte counts.
 
 Independent project. Not affiliated with or endorsed by Anthropic.
 
+![The Conjecture Cost Explorer: stat tiles, a bar chart of conjectures by compute
+tier, and a sortable table of all 270 with their resolved data volumes.](docs/screenshot.png)
+
 ---
 
 ## Quick start
@@ -56,6 +59,13 @@ Conjectures are binned by their floor, so you can filter to what your hardware c
 - `workstation` — under 100 GB
 - `cluster` — above that
 - `wet-lab / specialist` — cites mass-spectrometry repositories
+
+**Those two cutoffs are a convention, not a measurement.** 5 GB and 100 GB are
+round numbers chosen to separate "download it now" from "plan for it" from "you
+need a scheduler" — reasonable, but arguable, and they drive the headline chart.
+So they are editable in the viewer, next to the chart they define; the counts
+update live and your choice persists. If you disagree with them, change them
+rather than mentally correcting every row.
 
 ## Known limits
 

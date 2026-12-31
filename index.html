@@ -56,6 +56,16 @@
     border:1px solid var(--border);border-radius:7px;padding:7px 9px}
   input[type=search]{min-width:230px}
   button{cursor:pointer;min-width:40px;line-height:1;font-size:15px}
+    .cardhead{display:flex;align-items:baseline;justify-content:space-between;
+              gap:16px;flex-wrap:wrap;margin-bottom:10px}
+    .cardtitle{color:var(--text-secondary);font-size:12px;text-transform:uppercase;
+               letter-spacing:.04em}
+    .thrs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .thrs>span{font-size:11px;text-transform:uppercase;letter-spacing:.04em;
+               color:var(--text-tertiary,var(--text-secondary));opacity:.75}
+    .thr{display:flex;align-items:center;gap:5px;font-size:12.5px;
+         color:var(--text-secondary);white-space:nowrap}
+    .thr input{width:62px;padding:4px 6px;font-size:12.5px}
   .count{color:var(--text-secondary);margin-left:auto;font-size:13px}
   /* table */
   table{width:100%;border-collapse:collapse;background:var(--surface-1)}
@@ -91,8 +101,16 @@
   <div class="tiles" id="tiles"></div>
 
   <div class="card">
-    <div style="color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px">
-      Conjectures by compute tier</div>
+    <div class="cardhead">
+      <div class="cardtitle">Conjectures by compute tier</div>
+      <div class="thrs">
+        <span>thresholds</span>
+        <label class="thr">laptop &lt;
+          <input type="number" id="t1" min="0.1" step="0.1" value="5"> GB</label>
+        <label class="thr">workstation &lt;
+          <input type="number" id="t2" min="1" step="1" value="100"> GB</label>
+      </div>
+    </div>
     <div id="bars"></div>
   </div>
 
@@ -138,6 +156,21 @@
 
 <script>
 const TIERS = ['laptop (assemblies only)','laptop','workstation','cluster','wet-lab / specialist'];
+// Thresholds are a judgment call, not a measurement, so they are the reader's
+// to set. Everything downstream reads c.tier, which this recomputes in place.
+let THR = {t1:5, t2:100};
+try{ const v=JSON.parse(localStorage.getItem('conjcost-thr')||'null');
+     if(v && v.t1>0 && v.t2>0) THR=v; }catch(e){}
+function retier(){
+  const GB=1073741824;
+  for(const c of DATA){
+    c.tier = c.counts && c.counts.proteomics ? 'wet-lab / specialist'
+           : c.total_bytes===0              ? 'laptop (assemblies only)'
+           : c.total_bytes < THR.t1*GB      ? 'laptop'
+           : c.total_bytes < THR.t2*GB      ? 'workstation'
+           :                                  'cluster';
+  }
+}
 const TVAR  = {'laptop (assemblies only)':'--t1','laptop':'--t2','workstation':'--t3',
                'cluster':'--t4','wet-lab / specialist':'--t5'};
 const tip = document.getElementById('tip');
@@ -257,6 +290,17 @@ document.getElementById('theme').onclick = () => {
     const w=document.getElementById('warn'); w.hidden=false;
     w.innerHTML = bits.join('<br><br>');
   }
+  const i1=document.getElementById('t1'), i2=document.getElementById('t2');
+  i1.value=THR.t1; i2.value=THR.t2;
+  function onThr(){
+    const a=parseFloat(i1.value), b=parseFloat(i2.value);
+    if(!(a>0)||!(b>0)||b<=a) return;      // ignore nonsense, keep last good
+    THR={t1:a,t2:b};
+    try{ localStorage.setItem('conjcost-thr', JSON.stringify(THR)); }catch(e){}
+    retier(); apply();
+  }
+  i1.addEventListener('change', onThr); i2.addEventListener('change', onThr);
+  retier();
   apply();
 }).catch(e=>{
   document.getElementById('warn').hidden=false;

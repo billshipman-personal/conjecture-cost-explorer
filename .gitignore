@@ -9,6 +9,8 @@ cache/
 # Local run artifacts
 resolve.log
 shot-*.png
+verify.js
+live.js
 crop-*.png
 shot.js
 crop.js
