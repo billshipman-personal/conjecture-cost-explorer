@@ -64,6 +64,11 @@ Stated plainly, because a cost tool that overstates its own accuracy is worse th
 - **ENA covers sequencing reads.** Genome assemblies, GEO series and proteomics
   repositories (PRIDE, MassIVE) have no comparable size API, so those use documented
   per-unit estimates and are **order-of-magnitude only**. See `FALLBACK` in `resolve.py`.
+- **ENA does not mirror all of SRA.** 5 conjectures (51, 65, 139, 145, 317) cite runs
+  that ENA returns nothing for. Those accessions are **not broken** — all of them
+  resolve in NCBI SRA, checked directly. This is a gap in this tool's single data
+  source, not a defect in the catalog, and those conjectures' floors read as 0.
+  Fixing it means adding an NCBI fallback for accessions ENA misses.
 - **Accessions are parsed from prose** with regexes. Well-formed accessions are caught
   reliably; a dataset referred to only in words is not caught at all.
 - **Size is not difficulty.** A 2 MB assembly question can be far harder than a 200 GB
