@@ -20,6 +20,8 @@ from collections import defaultdict
 
 SITE = 'https://conjectures.claude.com'
 ENA = 'https://www.ebi.ac.uk/ena/portal/api/filereport'
+NCBI = 'https://eutils.ncbi.nlm.nih.gov/entrez/eutils'
+CHECKED = {}
 UA = 'conjecture-cost-resolver/1.0 (open-source research tool)'
 HERE = os.path.dirname(os.path.abspath(__file__))
 PAGES, CACHE = os.path.join(HERE, 'pages'), os.path.join(HERE, 'cache')
@@ -121,8 +123,64 @@ def ena(acc):
         total = sum(int(x) for x in b.split(';') if x.isdigit())
         runs.append(dict(run=rec.get('run_accession', ''), bytes=total,
                          platform=rec.get('instrument_platform', ''),
-                         strategy=rec.get('library_strategy', '')))
+                         strategy=rec.get('library_strategy', ''), src='ena'))
     return runs
+
+def ncbi(accs, keep_all=False):
+    """Fallback for runs ENA has no size for. ENA does not mirror all of SRA.
+
+    With keep_all the query accession is a project/study, so every run the
+    search returns is kept; otherwise only runs named in the query are.
+
+    Returns {accession: record}. NOTE the sizes are not the same measure as
+    ENA's: NCBI reports total_size, the SRA archive object, where ENA reports
+    fastq_bytes, the gzipped FASTQ download. They are the same order of
+    magnitude but not interchangeable, so each record is tagged src='ncbi'
+    and the viewer says so rather than blending the two silently.
+    """
+    import xml.etree.ElementTree as ET
+    out = {}
+    accs = sorted(accs)
+    for i in range(0, len(accs), 20):                 # 20 per round trip
+        chunk = accs[i:i + 20]
+        term = urllib.parse.quote(' OR '.join(chunk))
+        js = http(f'{NCBI}/esearch.fcgi?db=sra&retmax=200&retmode=json'
+                  f'&tool=conjecture-cost-resolver&term={term}')
+        if not js: continue
+        try: uids = json.loads(js)['esearchresult']['idlist']
+        except Exception: continue
+        if not uids: continue
+        time.sleep(0.4)                                # stay under 3 req/s
+        xml = http(f'{NCBI}/esummary.fcgi?db=sra&id=' + ','.join(uids) +
+                   '&tool=conjecture-cost-resolver')
+        if not xml: continue
+        try: root = ET.fromstring(xml)
+        except ET.ParseError: continue
+        for ds in root.iter('DocSum'):
+            items = {it.get('Name'): (it.text or '') for it in ds.findall('Item')}
+            plat = strat = ''
+            size = 0
+            try:
+                exp = ET.fromstring('<x>' + items.get('ExpXml', '') + '</x>')
+                pl = exp.find('.//Platform')
+                if pl is not None: plat = (pl.text or '').strip()
+                st = exp.find('.//LIBRARY_STRATEGY')
+                if st is not None: strat = (st.text or '').strip()
+                stat = exp.find('.//Statistics')
+                if stat is not None: size = int(stat.get('total_size') or 0)
+            except ET.ParseError: pass
+            try: runs = ET.fromstring('<x>' + items.get('Runs', '') + '</x>')
+            except ET.ParseError: continue
+            rl = runs.findall('Run')
+            for r in rl:
+                acc = r.get('acc') or ''
+                if not keep_all and acc not in chunk: continue
+                # total_size covers the whole experiment; split it evenly
+                # across its runs rather than overstate each one.
+                out[acc] = dict(run=acc, bytes=size // max(len(rl), 1),
+                                platform=plat, strategy=strat, src='ncbi')
+        time.sleep(0.4)
+    return out
 
 def resolve(limit=None):
     per = extract()
@@ -159,6 +217,52 @@ def resolve(limit=None):
     print(f'resolve phase 2: {len(orphans)} runs cited, {len(covered & orphans)} '
           f'already covered by their project, {len(rest)} left to query')
     run_batch(rest, 'runs')
+
+    # Phase 3: NCBI fallback. ENA does not mirror all of SRA, so a cited run
+    # can be perfectly valid and still have no ENA size. Ask NCBI for those
+    # rather than leave them reading as 0 B, which looks like "free".
+    still = set()
+    for a in sorted(orphans):
+        p = cache_path(a)
+        if not os.path.exists(p): continue
+        try: recs = json.load(open(p))
+        except Exception: continue
+        if not recs: still.add(a)
+    # Groups ENA knows nothing about either; one search returns all their runs.
+    blank_groups = set()
+    for a in sorted(groups):
+        p = cache_path(a)
+        if not os.path.exists(p): continue
+        try: recs = json.load(open(p))
+        except Exception: continue
+        if not recs: blank_groups.add(a)
+
+    checked_path = os.path.join(HERE, 'ncbi_checked.json')
+    checked = {}
+    if os.path.exists(checked_path):
+        try: checked = json.load(open(checked_path))
+        except Exception: checked = {}
+
+    if still:
+        print(f'resolve phase 3: {len(still)} runs have no ENA size, trying NCBI')
+        got = cached('_ncbi_fallback', lambda: ncbi(still))
+        for acc, rec in got.items():
+            json.dump([rec], open(cache_path(acc), 'w'))
+        miss = sorted(still - set(got))
+        for a in still: checked[a] = 1 if a in got else 0
+        print(f'  NCBI resolved {len(got)}/{len(still)}'
+              + (f'; still unknown: {", ".join(miss[:8])}' if miss else ''))
+    if blank_groups:
+        print(f'resolve phase 3b: {len(blank_groups)} projects/studies have no '
+              f'ENA runs, trying NCBI')
+        for g in sorted(blank_groups):
+            recs = cached('_ncbi_grp_' + g, lambda g=g: list(ncbi([g], True).values()))
+            if recs: json.dump(recs, open(cache_path(g), 'w'))
+            checked[g] = len(recs)
+            print(f'  {g}: {len(recs)} runs'
+                  + ('  (no SRA reads - assembly/other project)' if not recs else ''),
+                  flush=True)
+    json.dump(checked, open(checked_path, 'w'), indent=1)
     print('resolve: done')
 
 # ---------- step 3: build ----------
@@ -175,6 +279,10 @@ def tier(b, has_proteomics):
     return 'cluster'
 
 def build():
+    _cp = os.path.join(HERE, 'ncbi_checked.json')
+    global CHECKED
+    try: CHECKED = json.load(open(_cp))
+    except Exception: CHECKED = {}
     per = json.load(open(os.path.join(HERE, 'accessions.json')))
     idx = json.load(open(os.path.join(HERE, 'index.json')))
     meta = {c['id']: c for c in idx['conjectures']}
@@ -203,6 +311,11 @@ def build():
         seq_bytes = sum(r['bytes'] for r in runs)
         ceil_bytes = sum(r['bytes'] for r in whole)
         est = sum(len(found.get(k, [])) * v for k, v in FALLBACK.items())
+        n_ncbi = sum(1 for r in runs if r.get('src') == 'ncbi')
+        # An accession NCBI confirmed has no SRA reads is answered, not missing.
+        cited_seq = found.get('run', []) + found.get('project', []) + found.get('study', [])
+        unknown = [a for a in cited_seq
+                   if a not in runmap and CHECKED.get(a) is None]
         plats = sorted({r['platform'] for r in runs if r['platform']})
         strats = sorted({r['strategy'] for r in runs if r['strategy']})
         d = json.load(open(os.path.join(PAGES, f'{cid}.json')))
@@ -219,6 +332,7 @@ def build():
             total_bytes=seq_bytes + est, total_human=human(seq_bytes + est),
             platforms=plats, strategies=strats,
             counts={k: len(v) for k, v in found.items()},
+            runs_from_ncbi=n_ncbi, unknown_accessions=len(unknown),
             tier=tier(seq_bytes + est, bool(found.get('proteomics'))),
         ))
     out.sort(key=lambda r: r['total_bytes'])

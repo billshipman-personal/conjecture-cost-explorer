@@ -64,11 +64,15 @@ Stated plainly, because a cost tool that overstates its own accuracy is worse th
 - **ENA covers sequencing reads.** Genome assemblies, GEO series and proteomics
   repositories (PRIDE, MassIVE) have no comparable size API, so those use documented
   per-unit estimates and are **order-of-magnitude only**. See `FALLBACK` in `resolve.py`.
-- **ENA does not mirror all of SRA.** 5 conjectures (51, 65, 139, 145, 317) cite runs
-  that ENA returns nothing for. Those accessions are **not broken** — all of them
-  resolve in NCBI SRA, checked directly. This is a gap in this tool's single data
-  source, not a defect in the catalog, and those conjectures' floors read as 0.
-  Fixing it means adding an NCBI fallback for accessions ENA misses.
+- **ENA does not mirror all of SRA**, so `resolve` falls back to NCBI for runs ENA
+  has no size for (phase 3). Those sizes are **a different measure**: NCBI reports
+  `total_size`, the SRA archive object, where ENA reports `fastq_bytes`, the gzipped
+  FASTQ download. Same order of magnitude, not interchangeable. Records carry
+  `src: "ncbi"` and the viewer says which conjectures use them.
+- **A project with no reads is not a missing project.** `PRJNA797519` (conjecture 65)
+  holds 312 assemblies and zero SRA runs, so 0 B of sequencing data is the right
+  answer for it. `ncbi_checked.json` records which accessions were checked and came
+  back genuinely empty, so the viewer can tell "no reads" from "not looked up yet".
 - **Accessions are parsed from prose** with regexes. Well-formed accessions are caught
   reliably; a dataset referred to only in words is not caught at all.
 - **Size is not difficulty.** A 2 MB assembly question can be far harder than a 200 GB
