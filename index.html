@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en" data-theme="">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Conjecture Cost Explorer</title>
+<style>
+  .viz-root{
+    color-scheme:light;
+    --surface-1:#ffffff; --plane:#f9f9f9;
+    --text-primary:#191919; --text-secondary:#666666;
+    --grid:#e7e7e7; --baseline:#c2c2c2; --border:rgba(11,11,11,0.10);
+    /* ordinal blue ramp, light: no lighter than step 250 */
+    --t1:#84b9f3; --t2:#519ced; --t3:#257de0; --t4:#1b64be; --t5:#0f4a96;
+    --on-fill:#ffffff;
+  }
+  @media (prefers-color-scheme:dark){
+    :root:where(:not([data-theme="light"])) .viz-root{
+      color-scheme:dark;
+      --surface-1:#191919; --plane:#0b0b0b;
+      --text-primary:#efefef; --text-secondary:#9c9c9c;
+      --grid:#303030; --baseline:#474747; --border:rgba(255,255,255,0.10);
+      /* dark: no darker than step 600 */
+      --t1:#9dc8f7; --t2:#6aabf1; --t3:#338ced; --t4:#2370cd; --t5:#1757ac;
+    }
+  }
+  :root[data-theme="dark"] .viz-root{
+    color-scheme:dark;
+    --surface-1:#191919; --plane:#0b0b0b;
+    --text-primary:#efefef; --text-secondary:#9c9c9c;
+    --grid:#303030; --baseline:#474747; --border:rgba(255,255,255,0.10);
+    --t1:#9dc8f7; --t2:#6aabf1; --t3:#338ced; --t4:#2370cd; --t5:#1757ac;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font:14px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+  .viz-root{background:var(--plane);color:var(--text-primary);min-height:100vh;padding:28px 20px 64px}
+  .wrap{max-width:1180px;margin:0 auto}
+  h1{font-size:21px;margin:0 0 4px;font-weight:650}
+  .sub{color:var(--text-secondary);margin:0 0 22px;max-width:70ch}
+  .sub a{color:inherit}
+  .card{background:var(--surface-1);border:1px solid var(--border);border-radius:10px;padding:16px}
+  /* stat tiles */
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:12px}
+  .tile .label{color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+  .tile .value{font-size:27px;font-weight:620;margin-top:5px;line-height:1.15}
+  .tile .note{color:var(--text-secondary);font-size:12px;margin-top:3px}
+  /* ordinal bars */
+  .barrow{display:grid;grid-template-columns:190px 1fr 62px;align-items:center;gap:10px;margin-bottom:2px;padding:3px 0}
+  .barname{color:var(--text-secondary);font-size:12.5px;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bartrack{position:relative;height:17px}
+  .bar{height:17px;border-radius:0 4px 4px 0;min-width:2px}
+  .barval{font-variant-numeric:tabular-nums;color:var(--text-secondary);font-size:12.5px}
+  /* controls */
+  .controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:20px 0 10px}
+  select,input[type=search],button{font:inherit;color:var(--text-primary);background:var(--surface-1);
+    border:1px solid var(--border);border-radius:7px;padding:7px 9px}
+  input[type=search]{min-width:230px}
+  button{cursor:pointer;min-width:40px;line-height:1;font-size:15px}
+  .count{color:var(--text-secondary);margin-left:auto;font-size:13px}
+  /* table */
+  table{width:100%;border-collapse:collapse;background:var(--surface-1)}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--grid);vertical-align:top}
+  th{color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.04em;
+    font-weight:600;cursor:pointer;user-select:none;white-space:nowrap;position:sticky;top:0;
+    background:var(--surface-1);border-bottom:1px solid var(--baseline)}
+  td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+  .pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;color:var(--on-fill);white-space:nowrap}
+  .ttl{font-weight:550}
+  .clm{color:var(--text-secondary);font-size:12.5px;margin-top:2px;max-width:56ch}
+  a.idlink{color:inherit;text-decoration:none;border-bottom:1px solid var(--baseline)}
+  .warn{background:var(--surface-1);border:1px solid var(--border);border-left:3px solid #fbb315;
+    border-radius:8px;padding:12px 14px;margin-bottom:18px;font-size:13px}
+  .tip{position:fixed;pointer-events:none;opacity:0;transition:opacity .1s;background:var(--surface-1);
+    color:var(--text-primary);border:1px solid var(--border);border-radius:7px;padding:7px 9px;
+    font-size:12.5px;box-shadow:0 2px 10px rgba(0,0,0,.14);z-index:9}
+  footer{color:var(--text-secondary);font-size:12.5px;margin-top:26px}
+  code{background:var(--plane);padding:1px 5px;border-radius:4px;font-size:12.5px}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<div class="wrap">
+  <h1>Conjecture Cost Explorer</h1>
+  <p class="sub">What would it actually cost to test each conjecture in
+     <a href="https://conjectures.claude.com">Claude Conjectures</a>? Every entry lists its public
+     data accessions, but not their size. This resolves those accessions against ENA and reports
+     real data volumes. Independent tool, not affiliated with Anthropic.</p>
+
+  <div id="warn" class="warn" hidden></div>
+
+  <div class="tiles" id="tiles"></div>
+
+  <div class="card">
+    <div style="color:var(--text-secondary);font-size:12px;text-transform:uppercase;letter-spacing:.04em;margin-bottom:10px">
+      Conjectures by compute tier</div>
+    <div id="bars"></div>
+  </div>
+
+  <div class="controls">
+    <select id="fsec"><option value="">All sections</option></select>
+    <select id="ftier"><option value="">All tiers</option></select>
+    <input type="search" id="fq" placeholder="Search title, claim, topic…">
+    <button id="theme" title="Toggle light/dark" aria-label="Toggle light or dark theme">Theme</button>
+    <span class="count" id="count"></span>
+  </div>
+
+  <div class="card" style="padding:0;overflow:auto;max-height:70vh">
+    <table id="tbl">
+      <thead><tr>
+        <th data-k="id">ID</th>
+        <th data-k="title">Conjecture</th>
+        <th data-k="section">Section</th>
+        <th data-k="tier">Tier</th>
+        <th data-k="total_bytes">Data (named)</th>
+        <th data-k="ceiling_bytes">If whole projects</th>
+        <th data-k="runs_resolved">Runs</th>
+        <th data-k="platforms">Platforms</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <footer>
+    <b>Two numbers, deliberately.</b> <i>Data (named)</i> counts only the runs a conjecture
+    actually names — the realistic figure. <i>If whole projects</i> counts every run in every
+    BioProject it cites, which is almost always far more than the work needs: conjecture 110
+    names 2 runs inside a project holding 2,403. A ⚠ marks a gap over 10×. Trust the first
+    column; read the second as a worst case.
+    <br><br>
+    Sizes come from ENA <code>filereport</code> (FASTQ bytes). Assemblies, GEO series and
+    proteomics repositories have no size API and use documented per-unit estimates, so their
+    totals are order-of-magnitude only. Regenerate with <code>python3 resolve.py all</code>.
+  </footer>
+</div>
+</div>
+<div class="tip" id="tip"></div>
+<script src="catalog.js"></script>
+
+<script>
+const TIERS = ['laptop (assemblies only)','laptop','workstation','cluster','wet-lab / specialist'];
+const TVAR  = {'laptop (assemblies only)':'--t1','laptop':'--t2','workstation':'--t3',
+               'cluster':'--t4','wet-lab / specialist':'--t5'};
+const tip = document.getElementById('tip');
+let DATA = [], sortK = 'total_bytes', sortDir = 1;
+
+const fmt = n => { let u=['B','KB','MB','GB','TB']; let i=0;
+  while(n>=1024 && i<u.length-1){ n/=1024; i++; }
+  return (i===0? Math.round(n) : n.toFixed(1)) + ' ' + u[i]; };
+
+function showTip(e, html){
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const r = tip.getBoundingClientRect();
+  tip.style.left = Math.min(e.clientX+12, innerWidth-r.width-8)+'px';
+  tip.style.top  = Math.min(e.clientY+12, innerHeight-r.height-8)+'px';
+}
+const hideTip = () => tip.style.opacity = 0;
+
+function tiles(d){
+  const tot = d.reduce((a,c)=>a+c.total_bytes,0);
+  const sizes = d.map(c=>c.total_bytes).sort((a,b)=>a-b);
+  const med = sizes.length ? sizes[Math.floor(sizes.length/2)] : 0;
+  const cheap = d.filter(c=>c.tier.startsWith('laptop')).length;
+  const runs = d.reduce((a,c)=>a+c.runs_resolved,0);
+  const t = [
+    ['Conjectures', d.length, 'in the catalog'],
+    ['Total data', fmt(tot), 'to test all of them'],
+    ['Median', fmt(med), 'per conjecture'],
+    ['Laptop-tier', cheap, 'need no cluster'],
+    ['Runs resolved', runs.toLocaleString(), 'sequencing runs priced'],
+  ];
+  document.getElementById('tiles').innerHTML = t.map(([l,v,n])=>
+    `<div class="card tile"><div class="label">${l}</div><div class="value">${v}</div>
+     <div class="note">${n}</div></div>`).join('');
+}
+
+function bars(d){
+  const counts = TIERS.map(t=>({t, n:d.filter(c=>c.tier===t).length,
+                                b:d.filter(c=>c.tier===t).reduce((a,c)=>a+c.total_bytes,0)}));
+  const max = Math.max(1, ...counts.map(c=>c.n));
+  document.getElementById('bars').innerHTML = counts.map(c=>`
+    <div class="barrow">
+      <div class="barname">${c.t}</div>
+      <div class="bartrack"><div class="bar" data-t="${c.t}" data-n="${c.n}" data-b="${c.b}"
+        style="width:${(c.n/max*100).toFixed(1)}%;background:var(${TVAR[c.t]})"></div></div>
+      <div class="barval">${c.n}</div>
+    </div>`).join('');
+  document.querySelectorAll('.bar').forEach(el=>{
+    el.onmousemove = e => showTip(e,
+      `<b>${el.dataset.t}</b><br>${el.dataset.n} conjectures<br>${fmt(+el.dataset.b)} total`);
+    el.onmouseleave = hideTip;
+  });
+}
+
+function rows(d){
+  const tb = document.querySelector('#tbl tbody');
+  tb.innerHTML = d.map(c=>`
+    <tr>
+      <td class="num"><a class="idlink" href="${c.url}" target="_blank" rel="noopener">${c.id}</a></td>
+      <td><div class="ttl">${esc(c.title)}</div><div class="clm">${esc(c.claim)}</div></td>
+      <td style="color:var(--text-secondary);font-size:12.5px">${esc(c.section)}</td>
+      <td><span class="pill" style="background:var(${TVAR[c.tier]||'--t3'})">${c.tier}</span></td>
+      <td class="num">${c.total_human}</td>
+      <td class="num" style="color:var(--text-secondary)" title="every run in every project cited">
+        ${c.ceiling_human}${c.ceiling_bytes > c.total_bytes*10 ? ' ⚠' : ''}</td>
+      <td class="num">${c.runs_resolved}<span style="color:var(--text-secondary)">${
+        c.runs_in_projects>c.runs_resolved? ' / '+c.runs_in_projects : ''}</span></td>
+      <td style="color:var(--text-secondary);font-size:12px">${c.platforms.join(', ')||'—'}</td>
+    </tr>`).join('');
+  document.getElementById('count').textContent = `${d.length} of ${DATA.length} shown`;
+}
+const esc = s => (s||'').replace(/[&<>]/g, m=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[m]));
+
+function apply(){
+  const sec = fsec.value, ti = ftier.value, q = fq.value.toLowerCase().trim();
+  let d = DATA.filter(c =>
+    (!sec || c.section===sec) && (!ti || c.tier===ti) &&
+    (!q || (c.title+' '+c.claim+' '+c.topics.join(' ')).toLowerCase().includes(q)));
+  d = d.slice().sort((a,b)=>{
+    let x=a[sortK], y=b[sortK];
+    if(Array.isArray(x)){ x=x.join(); y=y.join(); }
+    if(sortK==='tier'){ x=TIERS.indexOf(x); y=TIERS.indexOf(y); }
+    if(sortK==='id'){ x=+x; y=+y; }
+    return (x<y?-1:x>y?1:0)*sortDir;
+  });
+  tiles(d); bars(d); rows(d);
+}
+
+document.querySelectorAll('#tbl th').forEach(th=>th.onclick=()=>{
+  const k=th.dataset.k; sortDir = (k===sortK) ? -sortDir : 1; sortK=k; apply();
+});
+['fsec','ftier','fq'].forEach(id=>document.getElementById(id)
+  .addEventListener('input', apply));
+document.getElementById('theme').onclick = () => {
+  const r=document.documentElement;
+  r.dataset.theme = r.dataset.theme==='dark' ? 'light' : 'dark';
+};
+
+// catalog.js sets window.CATALOG, so this page works opened straight from disk
+// as well as served over HTTP. Falls back to fetch() if only JSON is present.
+(window.CATALOG ? Promise.resolve(window.CATALOG)
+                : fetch('catalog.json').then(r=>r.json())).then(j=>{
+  DATA = j.conjectures;
+  [...new Set(DATA.map(c=>c.section))].sort().forEach(s=>
+    fsec.add(new Option(s,s)));
+  TIERS.forEach(t=>ftier.add(new Option(t,t)));
+  const unresolved = DATA.filter(c=>c.runs_resolved===0 && (c.counts.run||c.counts.project)).length;
+  if(unresolved){
+    const w=document.getElementById('warn'); w.hidden=false;
+    w.innerHTML = `<b>Partial data.</b> ${unresolved} conjectures cite sequencing data whose
+      size has not been resolved yet, so their totals read low. Finish the resolve
+      (<code>python3 resolve.py resolve</code>) and rebuild.`;
+  }
+  apply();
+}).catch(e=>{
+  document.getElementById('warn').hidden=false;
+  document.getElementById('warn').innerHTML =
+    `<b>No catalog.json found.</b> Run <code>python3 resolve.py all</code> first. (${e})`;
+});
+</script>
+</body>
+</html>

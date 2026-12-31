@@ -1,0 +1,14 @@
+# Regenerable: `python3 resolve.py fetch-catalog` re-downloads these
+pages/
+index.json
+accessions.json
+
+# Regenerable API cache (~42 MB, ~3k files). Delete to force a refresh.
+cache/
+
+# Local run artifacts
+resolve.log
+shot-*.png
+crop-*.png
+shot.js
+crop.js
