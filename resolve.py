@@ -293,8 +293,13 @@ def build():
     for fn in os.listdir(CACHE) if os.path.isdir(CACHE) else []:
         try: recs = json.load(open(os.path.join(CACHE, fn)))
         except Exception: continue
+        # Most cache files are a list of run records, but the NCBI fallback
+        # stores {accession: record}; accept either rather than crash on one.
+        if isinstance(recs, dict): recs = list(recs.values())
+        if not isinstance(recs, list): continue
         for r in recs:
-            if r.get('run'): runmap.setdefault(r['run'], r)
+            if isinstance(r, dict) and r.get('run'):
+                runmap.setdefault(r['run'], r)
 
     for cid, found in per.items():
         # FLOOR: only the runs the conjecture actually names.
@@ -312,10 +317,17 @@ def build():
         ceil_bytes = sum(r['bytes'] for r in whole)
         est = sum(len(found.get(k, [])) * v for k, v in FALLBACK.items())
         n_ncbi = sum(1 for r in runs if r.get('src') == 'ncbi')
-        # An accession NCBI confirmed has no SRA reads is answered, not missing.
-        cited_seq = found.get('run', []) + found.get('project', []) + found.get('study', [])
-        unknown = [a for a in cited_seq
-                   if a not in runmap and CHECKED.get(a) is None]
+        # Unknown means "never got an answer", not "answered zero". A run is
+        # answered if it is in runmap; a project/study is answered if its own
+        # lookup returned, even empty (an assembly-only project really has no
+        # reads). Projects never appear in runmap, so they need the file test.
+        def answered(a, is_group):
+            if a in runmap: return True
+            if CHECKED.get(a) is not None: return True
+            return is_group and os.path.exists(cache_path(a))
+        unknown = [a for a in found.get('run', []) if not answered(a, False)]
+        unknown += [a for k in ('project', 'study')
+                    for a in found.get(k, []) if not answered(a, True)]
         plats = sorted({r['platform'] for r in runs if r['platform']})
         strats = sorted({r['strategy'] for r in runs if r['strategy']})
         d = json.load(open(os.path.join(PAGES, f'{cid}.json')))
